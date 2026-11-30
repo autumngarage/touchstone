@@ -15,7 +15,7 @@
       "allow_force_pushes": false,
       "allow_deletions": false
     },
-    "validationRevision": "b2a947309ccac5fd0fffa317831210ae800fb4ed"
+    "validationRevision": "a481bd8f402f9ff656b3b12e3c55a7faaf20d14c"
   },
   "branch": "main",
   "rollbackPrerequisites": {
@@ -89,7 +89,7 @@
               "path": ".github/workflows/validate.yml",
               "ref": "refs/heads/main",
               "repository_id": 1333343261,
-              "sha": "b2a947309ccac5fd0fffa317831210ae800fb4ed"
+              "sha": "a481bd8f402f9ff656b3b12e3c55a7faaf20d14c"
             }
           ]
         }
