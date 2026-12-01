@@ -972,16 +972,16 @@ jq -e 'any(.managedRepositoryRuleset.rules[]?; .type == "merge_queue")' \
   && ok "arpeggio declares a merge queue" \
   || fail "arpeggio lost its merge queue; regenerate it without --no-queue"
 # Hesperus (private, Enterprise Cloud) is queue-eligible from its first policy.
-# Its repository-owned Mac product lane reports on merge_group, so the queue
-# must also wait for that exact prospective-merge verdict.
+# Its required workflows are its whole merge verdict: it has no repository-owned
+# status lane since its Mac lane retired with its Swift code.
 jq -e '
   any(.managedRepositoryRuleset.rules[]?; .type == "merge_queue")
   and any(.managedRepositoryRuleset.rules[]?; .type == "merge_queue" and .parameters.max_entries_to_build == 2 and .parameters.max_entries_to_merge == 1)
-  and [.managedRuleset.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] == ["App tests, Release bundle, and daemon smoke"]
+  and ([.managedRuleset.rules[] | select(.type == "required_status_checks")] | length) == 0
 ' \
   "$ROOT/policy/github/consumers/hesperus.json" >/dev/null \
-  && ok "hesperus queues on its hosted Mac product verdict" \
-  || fail "hesperus must queue on the required App tests, Release bundle, and daemon smoke merge-group status"
+  && ok "hesperus queues on its required workflows alone" \
+  || fail "hesperus must queue on its required workflows with no repository-owned required status"
 # Hesperus's persistent acceptance fixture exists to exercise that queue end to
 # end, so losing either its registration or its queue must fail independently
 # of the generic derivation loop above.
