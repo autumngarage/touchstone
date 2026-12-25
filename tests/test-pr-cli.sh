@@ -4943,9 +4943,13 @@ Closes #42'
   rm -f "$TMP/state/review-gate"
 
   echo "==> consumer policy assesses every declared required status (AUT-577)"
-  jq '.repository = "current"
+  # The fake GitHub enforces one revision for validate and review. Convoy may pin
+  # validation ahead of it, which is not what this case is about.
+  jq --arg sha "$GH_POLICY_SHA" '.repository = "current"
     | .managedRuleset.name = "Touchstone policy v1: autumngarage/current@main"
-    | .managedRuleset.conditions.repository_name.include = ["current"]' \
+    | .managedRuleset.conditions.repository_name.include = ["current"]
+    | del(.. | objects | .validationRevision)
+    | (.. | objects | select(.path? == ".github/workflows/validate.yml") | .sha) = $sha' \
     "$ROOT/policy/github/consumers/convoy.json" >"$TMP/tool2/policy/github/consumers/current.json"
   touch "$TMP/state/review-gate" "$TMP/state/no-queue-rule" "$TMP/state/consumer-status"
   bash "$TMP/tool2/bin/touchstone" pr policy-status --project "$TMP/project" --json >"$TMP/out" 2>&1
