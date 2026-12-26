@@ -976,7 +976,7 @@ jq -e 'any(.managedRepositoryRuleset.rules[]?; .type == "merge_queue")' \
 # status lane since its Mac lane retired with its Swift code.
 jq -e '
   any(.managedRepositoryRuleset.rules[]?; .type == "merge_queue")
-  and any(.managedRepositoryRuleset.rules[]?; .type == "merge_queue" and .parameters.max_entries_to_build == 2 and .parameters.max_entries_to_merge == 1)
+  and any(.managedRepositoryRuleset.rules[]?; .type == "merge_queue" and .parameters.max_entries_to_build == 6 and .parameters.max_entries_to_merge == 1)
   and ([.managedRuleset.rules[] | select(.type == "required_status_checks")] | length) == 0
 ' \
   "$ROOT/policy/github/consumers/hesperus.json" >/dev/null \
